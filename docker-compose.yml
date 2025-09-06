@@ -1,0 +1,129 @@
+version: '3.8'
+
+services:
+  # Flask Web Application
+  web:
+    build: .
+    ports:
+      - "5000:5000"
+    environment:
+      - FLASK_ENV=development
+      - SECRET_KEY=your-secret-key-here
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_DB=0
+      - SMTP_SERVER=smtp.gmail.com
+      - SMTP_PORT=587
+      - EMAIL_USER=your-email@gmail.com
+      - EMAIL_PASSWORD=your-app-password
+      - SLACK_WEBHOOK_URL=your-slack-webhook-url
+      - VENDOR_API_KEY=your-vendor-api-key
+    volumes:
+      - ./uploads:/app/uploads
+      - ./data:/app/data
+      - ./audit_logs.db:/app/audit_logs.db
+      - ./audit_backups:/app/audit_backups
+    depends_on:
+      - redis
+    networks:
+      - aptean-network
+
+  # Redis for task queue
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - aptean-network
+
+  # RQ Worker for OCR processing
+  worker-ocr:
+    build: .
+    command: python tasks.py ocr_processing
+    environment:
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_DB=0
+    volumes:
+      - ./uploads:/app/uploads
+      - ./data:/app/data
+    depends_on:
+      - redis
+    networks:
+      - aptean-network
+
+  # RQ Worker for fraud detection
+  worker-fraud:
+    build: .
+    command: python tasks.py fraud_detection
+    environment:
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_DB=0
+    volumes:
+      - ./uploads:/app/uploads
+      - ./data:/app/data
+    depends_on:
+      - redis
+    networks:
+      - aptean-network
+
+  # RQ Worker for approval processing
+  worker-approval:
+    build: .
+    command: python tasks.py approval_processing
+    environment:
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_DB=0
+    volumes:
+      - ./uploads:/app/uploads
+      - ./data:/app/data
+    depends_on:
+      - redis
+    networks:
+      - aptean-network
+
+  # RQ Worker for notifications
+  worker-notifications:
+    build: .
+    command: python tasks.py notifications
+    environment:
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_DB=0
+      - SMTP_SERVER=smtp.gmail.com
+      - SMTP_PORT=587
+      - EMAIL_USER=your-email@gmail.com
+      - EMAIL_PASSWORD=your-app-password
+      - SLACK_WEBHOOK_URL=your-slack-webhook-url
+    depends_on:
+      - redis
+    networks:
+      - aptean-network
+
+  # RQ Dashboard for monitoring
+  rq-dashboard:
+    image: python:3.11-slim
+    ports:
+      - "9181:9181"
+    command: >
+      sh -c "pip install rq-dashboard &&
+             rq-dashboard --host 0.0.0.0 --port 9181 --redis-host redis"
+    environment:
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_DB=0
+    depends_on:
+      - redis
+    networks:
+      - aptean-network
+
+volumes:
+  redis_data:
+
+networks:
+  aptean-network:
+    driver: bridge

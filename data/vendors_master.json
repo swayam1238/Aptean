@@ -1,0 +1,232 @@
+[
+  {
+    "vendor_id": "VENDOR001",
+    "name": "Office Supply Co",
+    "tax_id": "12-3456789",
+    "address": {
+      "street": "123 Business St",
+      "city": "New York",
+      "state": "NY",
+      "zip": "10001",
+      "country": "USA"
+    },
+    "contact_info": {
+      "phone": "555-0123",
+      "email": "contact@officesupply.com",
+      "website": "www.officesupply.com"
+    },
+    "region": "US-East",
+    "currency": "USD",
+    "trust_score": 0.95,
+    "is_verified": true,
+    "created_at": "2023-01-01T00:00:00Z",
+    "updated_at": "2024-01-01T00:00:00Z"
+  },
+  {
+    "vendor_id": "VENDOR002",
+    "name": "Cloud Hosting Inc",
+    "tax_id": "98-7654321",
+    "address": {
+      "street": "456 Tech Ave",
+      "city": "San Francisco",
+      "state": "CA",
+      "zip": "94105",
+      "country": "USA"
+    },
+    "contact_info": {
+      "phone": "555-0456",
+      "email": "support@cloudhosting.com",
+      "website": "www.cloudhosting.com"
+    },
+    "region": "US-West",
+    "currency": "USD",
+    "trust_score": 0.90,
+    "is_verified": true,
+    "created_at": "2023-01-01T00:00:00Z",
+    "updated_at": "2024-01-01T00:00:00Z"
+  },
+  {
+    "vendor_id": "VENDOR003",
+    "name": "Marketing Agency Pro",
+    "tax_id": "45-6789012",
+    "address": {
+      "street": "789 Marketing Blvd",
+      "city": "Chicago",
+      "state": "IL",
+      "zip": "60601",
+      "country": "USA"
+    },
+    "contact_info": {
+      "phone": "555-0789",
+      "email": "hello@marketingpro.com",
+      "website": "www.marketingpro.com"
+    },
+    "region": "US-East",
+    "currency": "USD",
+    "trust_score": 0.88,
+    "is_verified": true,
+    "created_at": "2023-01-01T00:00:00Z",
+    "updated_at": "2024-01-01T00:00:00Z"
+  },
+  {
+    "vendor_id": "VENDOR004",
+    "name": "Travel Services Ltd",
+    "tax_id": "23-4567890",
+    "address": {
+      "street": "321 Travel Way",
+      "city": "Miami",
+      "state": "FL",
+      "zip": "33101",
+      "country": "USA"
+    },
+    "contact_info": {
+      "phone": "555-0321",
+      "email": "bookings@travelservices.com",
+      "website": "www.travelservices.com"
+    },
+    "region": "US-East",
+    "currency": "USD",
+    "trust_score": 0.92,
+    "is_verified": true,
+    "created_at": "2023-01-01T00:00:00Z",
+    "updated_at": "2024-01-01T00:00:00Z"
+  },
+  {
+    "vendor_id": "VENDOR005",
+    "name": "Software Solutions GmbH",
+    "tax_id": "DE123456789",
+    "address": {
+      "street": "Hauptstraße 100",
+      "city": "Berlin",
+      "state": "Berlin",
+      "zip": "10115",
+      "country": "Germany"
+    },
+    "contact_info": {
+      "phone": "+49-30-12345678",
+      "email": "info@softwaresolutions.de",
+      "website": "www.softwaresolutions.de"
+    },
+    "region": "EU-West",
+    "currency": "EUR",
+    "trust_score": 0.93,
+    "is_verified": true,
+    "created_at": "2023-01-01T00:00:00Z",
+    "updated_at": "2024-01-01T00:00:00Z"
+  },
+  {
+    "vendor_id": "VENDOR006",
+    "name": "Consulting Services Ltd",
+    "tax_id": "GB987654321",
+    "address": {
+      "street": "10 Downing Street",
+      "city": "London",
+      "state": "England",
+      "zip": "SW1A 2AA",
+      "country": "United Kingdom"
+    },
+    "contact_info": {
+      "phone": "+44-20-7946-0958",
+      "email": "contact@consultingservices.co.uk",
+      "website": "www.consultingservices.co.uk"
+    },
+    "region": "EU-West",
+    "currency": "GBP",
+    "trust_score": 0.91,
+    "is_verified": true,
+    "created_at": "2023-01-01T00:00:00Z",
+    "updated_at": "2024-01-01T00:00:00Z"
+  },
+  {
+    "vendor_id": "VENDOR007",
+    "name": "Tech Innovations Pvt Ltd",
+    "tax_id": "IN123456789",
+    "address": {
+      "street": "IT Park Road",
+      "city": "Bangalore",
+      "state": "Karnataka",
+      "zip": "560001",
+      "country": "India"
+    },
+    "contact_info": {
+      "phone": "+91-80-12345678",
+      "email": "info@techinnovations.in",
+      "website": "www.techinnovations.in"
+    },
+    "region": "APAC",
+    "currency": "INR",
+    "trust_score": 0.89,
+    "is_verified": true,
+    "created_at": "2023-01-01T00:00:00Z",
+    "updated_at": "2024-01-01T00:00:00Z"
+  },
+  {
+    "vendor_id": "VENDOR008",
+    "name": "Suspicious Vendor Corp",
+    "tax_id": "99-9999999",
+    "address": {
+      "street": "123 Fake Street",
+      "city": "Unknown",
+      "state": "XX",
+      "zip": "00000",
+      "country": "Unknown"
+    },
+    "contact_info": {
+      "phone": "555-0000",
+      "email": "fake@fakevendor.com",
+      "website": "www.fakevendor.com"
+    },
+    "region": "US-East",
+    "currency": "USD",
+    "trust_score": 0.1,
+    "is_verified": false,
+    "created_at": "2023-01-01T00:00:00Z",
+    "updated_at": "2024-01-01T00:00:00Z"
+  },
+  {
+    "vendor_id": "VENDOR009",
+    "name": "Verified Trusted Partner",
+    "tax_id": "11-1111111",
+    "address": {
+      "street": "456 Trust Avenue",
+      "city": "Trust City",
+      "state": "TC",
+      "zip": "11111",
+      "country": "USA"
+    },
+    "contact_info": {
+      "phone": "555-1111",
+      "email": "trusted@verifiedpartner.com",
+      "website": "www.verifiedpartner.com"
+    },
+    "region": "US-West",
+    "currency": "USD",
+    "trust_score": 0.98,
+    "is_verified": true,
+    "created_at": "2023-01-01T00:00:00Z",
+    "updated_at": "2024-01-01T00:00:00Z"
+  },
+  {
+    "vendor_id": "VENDOR010",
+    "name": "Global Services International",
+    "tax_id": "22-2222222",
+    "address": {
+      "street": "789 Global Plaza",
+      "city": "Singapore",
+      "state": "Singapore",
+      "zip": "018956",
+      "country": "Singapore"
+    },
+    "contact_info": {
+      "phone": "+65-6123-4567",
+      "email": "global@globalservices.sg",
+      "website": "www.globalservices.sg"
+    },
+    "region": "APAC",
+    "currency": "USD",
+    "trust_score": 0.94,
+    "is_verified": true,
+    "created_at": "2023-01-01T00:00:00Z",
+    "updated_at": "2024-01-01T00:00:00Z"
+  }
+]

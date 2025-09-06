@@ -1,0 +1,353 @@
+{% extends "base.html" %}
+
+{% block title %}Fraud Detection Dashboard{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h2>🛡️ Global AI Expense & Compliance Auditor</h2>
+                <p class="text-muted">Advanced fraud detection and approval workflow management</p>
+            </div>
+            <div>
+                <a href="{{ url_for('upload_enhanced') }}" class="btn btn-primary me-2">
+                    <i class="bi bi-upload"></i> Upload Invoice
+                </a>
+                <a href="{{ url_for('approvals') }}" class="btn btn-outline-primary">
+                    <i class="bi bi-check-circle"></i> Approvals
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Fraud Detection Statistics -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-white bg-danger">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5 class="card-title">Flagged Invoices</h5>
+                        <h2 class="card-text">{{ fraud_stats.flagged_invoices or 0 }}</h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="bi bi-exclamation-triangle" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+                <p class="card-text"><small>Require immediate attention</small></p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-warning">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5 class="card-title">Ghost Vendors</h5>
+                        <h2 class="card-text">{{ fraud_stats.ghost_vendors or 0 }}</h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="bi bi-person-x" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+                <p class="card-text"><small>Unverified vendors detected</small></p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-info">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5 class="card-title">Duplicate Invoices</h5>
+                        <h2 class="card-text">{{ fraud_stats.duplicate_invoices or 0 }}</h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="bi bi-files" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+                <p class="card-text"><small>Potential duplicate payments</small></p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5 class="card-title">Pending Approvals</h5>
+                        <h2 class="card-text">{{ fraud_stats.pending_approvals or 0 }}</h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="bi bi-clock" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+                <p class="card-text"><small>Awaiting approval</small></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Main Content Row -->
+<div class="row">
+    <!-- Pending Approvals -->
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">🚨 Pending Approvals</h5>
+            </div>
+            <div class="card-body">
+                {% if pending_approvals %}
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Invoice ID</th>
+                                    <th>Vendor</th>
+                                    <th>Amount</th>
+                                    <th>Region</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for approval in pending_approvals[:5] %}
+                                <tr>
+                                    <td>
+                                        <small class="text-muted">{{ approval.invoice_id[:8] }}...</small>
+                                    </td>
+                                    <td>{{ approval.vendor_name }}</td>
+                                    <td>
+                                        <strong>{{ approval.currency }} {{ "%.2f"|format(approval.amount) }}</strong>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-secondary">{{ approval.region }}</span>
+                                    </td>
+                                    <td>
+                                        <a href="{{ url_for('approvals') }}" class="btn btn-sm btn-outline-primary">
+                                            Review
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% if pending_approvals|length > 5 %}
+                        <div class="text-center">
+                            <a href="{{ url_for('approvals') }}" class="btn btn-outline-primary btn-sm">
+                                View All ({{ pending_approvals|length }})
+                            </a>
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-check-circle text-success" style="font-size: 3rem;"></i>
+                        <p class="text-muted mt-2">No pending approvals</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Audit Activity -->
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">📋 Recent Audit Activity</h5>
+            </div>
+            <div class="card-body">
+                {% if recent_audit_logs %}
+                    <div class="audit-timeline">
+                        {% for log in recent_audit_logs[:5] %}
+                        <div class="audit-item mb-3">
+                            <div class="d-flex">
+                                <div class="audit-icon me-3">
+                                    {% if log.action == 'invoice_uploaded' %}
+                                        <i class="bi bi-upload text-primary"></i>
+                                    {% elif log.action == 'invoice_approved' %}
+                                        <i class="bi bi-check-circle text-success"></i>
+                                    {% elif log.action == 'invoice_rejected' %}
+                                        <i class="bi bi-x-circle text-danger"></i>
+                                    {% elif 'fraud' in log.action %}
+                                        <i class="bi bi-shield-exclamation text-warning"></i>
+                                    {% else %}
+                                        <i class="bi bi-info-circle text-info"></i>
+                                    {% endif %}
+                                </div>
+                                <div class="audit-content flex-grow-1">
+                                    <div class="d-flex justify-content-between">
+                                        <strong>{{ log.action.replace('_', ' ').title() }}</strong>
+                                        <small class="text-muted">{{ log.timestamp[:19] }}</small>
+                                    </div>
+                                    <p class="mb-0 text-muted">
+                                        {% if log.user_id %}
+                                            User: {{ log.user_id }} | 
+                                        {% endif %}
+                                        Resource: {{ log.resource_type }} ({{ log.resource_id[:8] }}...)
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div class="text-center">
+                        <a href="{{ url_for('audit_logs') }}" class="btn btn-outline-info btn-sm">
+                            View All Audit Logs
+                        </a>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-journal-text text-muted" style="font-size: 3rem;"></i>
+                        <p class="text-muted mt-2">No recent audit activity</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Fraud Detection Features -->
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">🔍 Fraud Detection Capabilities</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="feature-item text-center p-3">
+                            <i class="bi bi-person-x-fill text-danger" style="font-size: 2rem;"></i>
+                            <h6 class="mt-2">Ghost Vendor Detection</h6>
+                            <p class="text-muted small">Cross-check vendors against master database</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="feature-item text-center p-3">
+                            <i class="bi bi-files text-warning" style="font-size: 2rem;"></i>
+                            <h6 class="mt-2">Duplicate Invoice Check</h6>
+                            <p class="text-muted small">Detect duplicate invoices using hash comparison</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="feature-item text-center p-3">
+                            <i class="bi bi-scissors text-info" style="font-size: 2rem;"></i>
+                            <h6 class="mt-2">Bill Splitting Detection</h6>
+                            <p class="text-muted small">Identify invoices split to avoid approval thresholds</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="feature-item text-center p-3">
+                            <i class="bi bi-shield-check text-success" style="font-size: 2rem;"></i>
+                            <h6 class="mt-2">Vendor Authentication</h6>
+                            <p class="text-muted small">Verify vendor authenticity with external APIs</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- System Status -->
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">⚙️ System Status</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="status-item">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span>OCR Processing</span>
+                                <span class="badge bg-success">Active</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="status-item">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span>Fraud Detection</span>
+                                <span class="badge bg-success">Active</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="status-item">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span>Approval Workflow</span>
+                                <span class="badge bg-success">Active</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="status-item">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span>Audit Logging</span>
+                                <span class="badge bg-success">Active</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<style>
+    .audit-timeline {
+        max-height: 400px;
+        overflow-y: auto;
+    }
+    
+    .audit-item {
+        border-left: 3px solid #e9ecef;
+        padding-left: 15px;
+    }
+    
+    .audit-icon {
+        width: 24px;
+        text-align: center;
+    }
+    
+    .feature-item {
+        border: 1px solid #e9ecef;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+    }
+    
+    .feature-item:hover {
+        border-color: #0d6efd;
+        box-shadow: 0 2px 8px rgba(13, 110, 253, 0.1);
+    }
+    
+    .status-item {
+        padding: 10px 0;
+        border-bottom: 1px solid #e9ecef;
+    }
+    
+    .status-item:last-child {
+        border-bottom: none;
+    }
+</style>
+
+<script>
+    // Auto-refresh dashboard data every 30 seconds
+    setInterval(function() {
+        // Update queue stats
+        fetch('/api/queue-stats')
+            .then(response => response.json())
+            .then(data => {
+                // Update queue statistics if needed
+                console.log('Queue stats updated:', data);
+            })
+            .catch(error => console.error('Error updating queue stats:', error));
+    }, 30000);
+</script>
+{% endblock %}

@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+
+{% block title %}AI Insights{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h2>AI-Powered Financial Insights</h2>
+                <p class="text-muted">Smart analysis of your financial data</p>
+            </div>
+            <button id="refreshInsights" class="btn btn-outline-primary">
+                <i class="bi bi-arrow-clockwise"></i> Refresh Insights
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Main Insights -->
+    <div class="col-lg-8">
+        <div class="card mb-4">
+            <div class="card-body">
+                <h4 class="card-title">📊 Financial Health Overview</h4>
+                <div class="alert alert-success">
+                    <h5><i class="bi bi-graph-up"></i> Positive Trend Detected</h5>
+                    <p>Your financial health is improving! Your savings rate has increased by 8% compared to last quarter.</p>
+                </div>
+                
+                <div id="insightsContainer">
+                    {% for insight in insights %}
+                    <div class="card mb-3">
+                        <div class="card-body">
+                            <p class="mb-0">{{ insight }}</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <div class="text-center mt-4">
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#askQuestionModal">
+                        <i class="bi bi-question-circle"></i> Ask a Financial Question
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Forecast Section -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <h4 class="card-title">📈 Financial Forecast</h4>
+                <div id="forecastChart" style="height: 300px;">
+                    <!-- Forecast chart will be rendered here -->
+                    <div class="text-center py-5">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="mt-2">Generating forecast...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recommendations Sidebar -->
+    <div class="col-lg-4">
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">💡 Recommendations</h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <h6>Cost Saving Opportunity</h6>
+                    <p class="small mb-2">You could save approximately $1,200 annually by switching to a different cloud provider.</p>
+                    <button class="btn btn-sm btn-outline-info">Learn More</button>
+                </div>
+                
+                <div class="alert alert-warning">
+                    <h6>Budget Alert</h6>
+                    <p class="small mb-2">Your marketing spend is 15% over budget this month.</p>
+                    <button class="btn btn-sm btn-outline-warning">Review Budget</button>
+                </div>
+                
+                <div class="alert alert-success">
+                    <h6>Positive Trend</h6>
+                    <p class="small mb-2">Your operational efficiency has improved by 8% this quarter.</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">📅 Upcoming Financial Events</h5>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-0">Quarterly Tax Payment</h6>
+                            <small class="text-muted">Due in 14 days</small>
+                        </div>
+                        <span class="badge bg-warning rounded-pill">Upcoming</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-0">Annual Budget Review</h6>
+                            <small class="text-muted">Starts in 30 days</small>
+                        </div>
+                        <span class="badge bg-info rounded-pill">Scheduled</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Ask Question Modal -->
+<div class="modal fade" id="askQuestionModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Ask a Financial Question</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label for="questionInput" class="form-label">Your question</label>
+                    <textarea class="form-control" id="questionInput" rows="3" placeholder="E.g., How can I reduce operational costs?"></textarea>
+                </div>
+                <div id="answerContainer" class="d-none">
+                    <div class="alert alert-info">
+                        <p id="aiAnswer"></p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" id="askQuestionBtn">Ask AI</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Simulate forecast chart loading
+        setTimeout(function() {
+            const forecastData = [
+                {month: 'Jan', actual: 4200, forecast: null},
+                {month: 'Feb', actual: 3800, forecast: null},
+                {month: 'Mar', actual: 4500, forecast: null},
+                {month: 'Apr', actual: 4100, forecast: 4100},
+                {month: 'May', actual: null, forecast: 4300},
+                {month: 'Jun', actual: null, forecast: 4600},
+                {month: 'Jul', actual: null, forecast: 4900}
+            ];
+            
+            const trace1 = {
+                x: forecastData.filter(d => d.actual !== null).map(d => d.month),
+                y: forecastData.filter(d => d.actual !== null).map(d => d.actual),
+                name: 'Actual',
+                mode: 'lines+markers',
+                line: {color: '#4CAF50'}
+            };
+            
+            const trace2 = {
+                x: forecastData.filter(d => d.forecast !== null).map(d => d.month).slice(-4),
+                y: forecastData.filter(d => d.forecast !== null).map(d => d.forecast).slice(-4),
+                name: 'Forecast',
+                mode: 'lines+markers',
+                line: {color: '#2196F3', dash: 'dash'}
+            };
+            
+            const layout = {
+                title: '6-Month Financial Forecast',
+                xaxis: {title: 'Month'},
+                yaxis: {title: 'Amount ($)'},
+                showlegend: true,
+                legend: {orientation: 'h', y: -0.2}
+            };
+            
+            Plotly.newPlot('forecastChart', [trace1, trace2], layout);
+        }, 1000);
+        
+        // Handle ask question button
+        document.getElementById('askQuestionBtn').addEventListener('click', function() {
+            const question = document.getElementById('questionInput').value.trim();
+            if (!question) return;
+            
+            // Simulate AI response
+            const answer = "Based on your financial data, I recommend reviewing your monthly subscriptions and identifying any services that are underutilized. You might be able to save approximately $200-300 per month by optimizing these expenses.";
+            
+            document.getElementById('aiAnswer').textContent = answer;
+            document.getElementById('answerContainer').classList.remove('d-none');
+        });
+        
+        // Handle refresh insights
+        document.getElementById('refreshInsights').addEventListener('click', function() {
+            const btn = this;
+            const originalText = btn.innerHTML;
+            
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Refreshing...';
+            
+            // Simulate API call
+            setTimeout(function() {
+                // In a real app, this would fetch new insights from the server
+                const newInsight = document.createElement('div');
+                newInsight.className = 'card mb-3';
+                newInsight.innerHTML = `
+                    <div class="card-body">
+                        <p class="mb-0">New insight generated at ${new Date().toLocaleTimeString()}. Your operational expenses are stable this month.</p>
+                    </div>
+                `;
+                
+                document.getElementById('insightsContainer').prepend(newInsight);
+                
+                // Show success message
+                const alert = document.createElement('div');
+                alert.className = 'alert alert-success alert-dismissible fade show';
+                alert.innerHTML = `
+                    Insights refreshed successfully!
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                `;
+                
+                const container = document.querySelector('.container.mt-3');
+                if (container) {
+                    container.appendChild(alert);
+                    
+                    // Auto-dismiss after 3 seconds
+                    setTimeout(() => {
+                        const bsAlert = new bootstrap.Alert(alert);
+                        bsAlert.close();
+                    }, 3000);
+                }
+                
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+            }, 1500);
+        });
+    });
+</script>
+{% endblock %}

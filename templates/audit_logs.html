@@ -1,0 +1,457 @@
+{% extends "base.html" %}
+
+{% block title %}FinSight AI - Audit Logs{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 mb-0 text-primary">
+                        <i class="fas fa-clipboard-list me-2"></i>Audit Logs
+                    </h1>
+                    <p class="text-muted mb-0">Complete audit trail and compliance monitoring</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-outline-primary" onclick="refreshLogs()">
+                        <i class="fas fa-sync-alt me-1"></i>Refresh
+                    </button>
+                    <button class="btn btn-primary" onclick="exportLogs()">
+                        <i class="fas fa-download me-1"></i>Export
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="bg-primary bg-opacity-10 rounded-circle p-3">
+                                <i class="fas fa-list text-primary"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="card-title text-muted mb-1">Total Events</h6>
+                            <h4 class="mb-0 text-primary">{{ audit_stats.total_events }}</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="bg-success bg-opacity-10 rounded-circle p-3">
+                                <i class="fas fa-check-circle text-success"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="card-title text-muted mb-1">Successful</h6>
+                            <h4 class="mb-0 text-success">{{ audit_stats.successful_events }}</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="bg-warning bg-opacity-10 rounded-circle p-3">
+                                <i class="fas fa-exclamation-triangle text-warning"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="card-title text-muted mb-1">Warnings</h6>
+                            <h4 class="mb-0 text-warning">{{ audit_stats.warning_events }}</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="bg-danger bg-opacity-10 rounded-circle p-3">
+                                <i class="fas fa-times-circle text-danger"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="card-title text-muted mb-1">Errors</h6>
+                            <h4 class="mb-0 text-danger">{{ audit_stats.error_events }}</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-filter me-2"></i>Filter Logs
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form id="filterForm" class="row g-3">
+                        <div class="col-md-3">
+                            <label for="actionFilter" class="form-label">Action</label>
+                            <select class="form-select" id="actionFilter" name="action">
+                                <option value="">All Actions</option>
+                                <option value="invoice_uploaded">Invoice Uploaded</option>
+                                <option value="fraud_detected">Fraud Detected</option>
+                                <option value="approval_requested">Approval Requested</option>
+                                <option value="approval_granted">Approval Granted</option>
+                                <option value="approval_rejected">Approval Rejected</option>
+                                <option value="vendor_verified">Vendor Verified</option>
+                                <option value="data_encrypted">Data Encrypted</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="resourceFilter" class="form-label">Resource Type</label>
+                            <select class="form-select" id="resourceFilter" name="resource_type">
+                                <option value="">All Resources</option>
+                                <option value="invoice">Invoice</option>
+                                <option value="vendor">Vendor</option>
+                                <option value="approval">Approval</option>
+                                <option value="user">User</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="userFilter" class="form-label">User</label>
+                            <input type="text" class="form-control" id="userFilter" name="user_id" placeholder="User ID">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="dateFilter" class="form-label">Date Range</label>
+                            <input type="date" class="form-control" id="dateFilter" name="date">
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-search me-1"></i>Apply Filters
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary ms-2" onclick="clearFilters()">
+                                <i class="fas fa-times me-1"></i>Clear
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Audit Logs Table -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-history me-2"></i>Audit Trail
+                        </h5>
+                        <div class="d-flex gap-2">
+                            <span class="badge bg-primary">{{ audit_logs|length }} entries</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Timestamp</th>
+                                    <th>Action</th>
+                                    <th>Resource</th>
+                                    <th>User</th>
+                                    <th>IP Address</th>
+                                    <th>Status</th>
+                                    <th>Details</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for log in audit_logs %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex flex-column">
+                                            <span class="fw-medium">{{ log.timestamp.strftime('%Y-%m-%d') }}</span>
+                                            <small class="text-muted">{{ log.timestamp.strftime('%H:%M:%S') }}</small>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info bg-opacity-10 text-info">
+                                            {{ log.action.replace('_', ' ').title() }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex flex-column">
+                                            <span class="fw-medium">{{ log.resource_type.title() }}</span>
+                                            <small class="text-muted">{{ log.resource_id }}</small>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="bg-primary bg-opacity-10 rounded-circle p-2 me-2">
+                                                <i class="fas fa-user text-primary"></i>
+                                            </div>
+                                            <div>
+                                                <div class="fw-medium">{{ log.user_id }}</div>
+                                                <small class="text-muted">{{ log.user_role or 'N/A' }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <code class="text-muted">{{ log.ip_address or 'N/A' }}</code>
+                                    </td>
+                                    <td>
+                                        {% if log.status == 'success' %}
+                                            <span class="badge bg-success">
+                                                <i class="fas fa-check me-1"></i>Success
+                                            </span>
+                                        {% elif log.status == 'warning' %}
+                                            <span class="badge bg-warning">
+                                                <i class="fas fa-exclamation-triangle me-1"></i>Warning
+                                            </span>
+                                        {% elif log.status == 'error' %}
+                                            <span class="badge bg-danger">
+                                                <i class="fas fa-times me-1"></i>Error
+                                            </span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">
+                                                <i class="fas fa-info me-1"></i>{{ log.status.title() }}
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-primary" 
+                                                onclick="showLogDetails('{{ log.log_id }}')"
+                                                title="View Details">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </td>
+                                    <td>
+                                        <div class="dropdown">
+                                            <button class="btn btn-sm btn-outline-secondary dropdown-toggle" 
+                                                    type="button" data-bs-toggle="dropdown">
+                                                <i class="fas fa-ellipsis-v"></i>
+                                            </button>
+                                            <ul class="dropdown-menu">
+                                                <li>
+                                                    <a class="dropdown-item" href="#" onclick="viewLogDetails('{{ log.log_id }}')">
+                                                        <i class="fas fa-eye me-2"></i>View Details
+                                                    </a>
+                                                </li>
+                                                <li>
+                                                    <a class="dropdown-item" href="#" onclick="downloadLog('{{ log.log_id }}')">
+                                                        <i class="fas fa-download me-2"></i>Download
+                                                    </a>
+                                                </li>
+                                                {% if log.status == 'error' %}
+                                                <li><hr class="dropdown-divider"></li>
+                                                <li>
+                                                    <a class="dropdown-item text-warning" href="#" onclick="retryAction('{{ log.log_id }}')">
+                                                        <i class="fas fa-redo me-2"></i>Retry Action
+                                                    </a>
+                                                </li>
+                                                {% endif %}
+                                            </ul>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="8" class="text-center py-5">
+                                        <div class="text-muted">
+                                            <i class="fas fa-clipboard-list fa-3x mb-3"></i>
+                                            <h5>No audit logs found</h5>
+                                            <p>No audit logs match your current filters.</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Log Details Modal -->
+<div class="modal fade" id="logDetailsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-clipboard-list me-2"></i>Audit Log Details
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="logDetailsContent">
+                    <!-- Content will be loaded here -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" onclick="downloadLogDetails()">
+                    <i class="fas fa-download me-1"></i>Download
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Filter form submission
+document.getElementById('filterForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    applyFilters();
+});
+
+function applyFilters() {
+    const formData = new FormData(document.getElementById('filterForm'));
+    const params = new URLSearchParams();
+    
+    for (let [key, value] of formData.entries()) {
+        if (value) params.append(key, value);
+    }
+    
+    window.location.href = `/audit-logs?${params.toString()}`;
+}
+
+function clearFilters() {
+    document.getElementById('filterForm').reset();
+    window.location.href = '/audit-logs';
+}
+
+function refreshLogs() {
+    window.location.reload();
+}
+
+function exportLogs() {
+    const params = new URLSearchParams(window.location.search);
+    window.open(`/api/audit-logs/export?${params.toString()}`, '_blank');
+}
+
+function showLogDetails(logId) {
+    // Fetch log details via API
+    fetch(`/api/audit-logs/${logId}`)
+        .then(response => response.json())
+        .then(data => {
+            displayLogDetails(data);
+        })
+        .catch(error => {
+            console.error('Error fetching log details:', error);
+            showAlert('Error loading log details', 'error');
+        });
+}
+
+function displayLogDetails(log) {
+    const content = `
+        <div class="row">
+            <div class="col-md-6">
+                <h6 class="text-muted">Basic Information</h6>
+                <table class="table table-sm">
+                    <tr><td><strong>Log ID:</strong></td><td><code>${log.log_id}</code></td></tr>
+                    <tr><td><strong>Timestamp:</strong></td><td>${new Date(log.timestamp).toLocaleString()}</td></tr>
+                    <tr><td><strong>Action:</strong></td><td><span class="badge bg-info">${log.action}</span></td></tr>
+                    <tr><td><strong>Status:</strong></td><td><span class="badge bg-${getStatusColor(log.status)}">${log.status}</span></td></tr>
+                </table>
+            </div>
+            <div class="col-md-6">
+                <h6 class="text-muted">Resource Information</h6>
+                <table class="table table-sm">
+                    <tr><td><strong>Type:</strong></td><td>${log.resource_type}</td></tr>
+                    <tr><td><strong>ID:</strong></td><td><code>${log.resource_id}</code></td></tr>
+                    <tr><td><strong>User:</strong></td><td>${log.user_id}</td></tr>
+                    <tr><td><strong>IP:</strong></td><td><code>${log.ip_address || 'N/A'}</code></td></tr>
+                </table>
+            </div>
+        </div>
+        <div class="row mt-3">
+            <div class="col-12">
+                <h6 class="text-muted">Details</h6>
+                <pre class="bg-light p-3 rounded"><code>${JSON.stringify(log.details, null, 2)}</code></pre>
+            </div>
+        </div>
+        <div class="row mt-3">
+            <div class="col-12">
+                <h6 class="text-muted">Digital Signature</h6>
+                <div class="bg-light p-3 rounded">
+                    <small class="text-muted">Signature Hash:</small><br>
+                    <code class="small">${log.digital_signature || 'N/A'}</code>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    document.getElementById('logDetailsContent').innerHTML = content;
+    new bootstrap.Modal(document.getElementById('logDetailsModal')).show();
+}
+
+function getStatusColor(status) {
+    switch(status) {
+        case 'success': return 'success';
+        case 'warning': return 'warning';
+        case 'error': return 'danger';
+        default: return 'secondary';
+    }
+}
+
+function downloadLog(logId) {
+    window.open(`/api/audit-logs/${logId}/download`, '_blank');
+}
+
+function retryAction(logId) {
+    if (confirm('Are you sure you want to retry this action?')) {
+        fetch(`/api/audit-logs/${logId}/retry`, {method: 'POST'})
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showAlert('Action retry initiated', 'success');
+                    setTimeout(() => window.location.reload(), 2000);
+                } else {
+                    showAlert('Failed to retry action', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error retrying action:', error);
+                showAlert('Error retrying action', 'error');
+            });
+    }
+}
+
+function showAlert(message, type) {
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+    alertDiv.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    document.body.insertBefore(alertDiv, document.body.firstChild);
+    
+    setTimeout(() => {
+        alertDiv.remove();
+    }, 5000);
+}
+</script>
+{% endblock %}

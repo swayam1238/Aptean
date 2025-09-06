@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-5">
+    <h2>Invoice Processing Status</h2>
+    {% if job_status %}
+        <div class="card mt-4">
+            <div class="card-body">
+                <h5 class="card-title">Job ID: {{ job_status.job_id }}</h5>
+                <p>Status: <strong>{{ job_status.status|capitalize }}</strong></p>
+                {% if job_status.status == 'finished' and job_status.result %}
+                    <h6>Result:</h6>
+                    <pre>{{ job_status.result | tojson(indent=2) }}</pre>
+                {% elif job_status.status == 'failed' %}
+                    <div class="alert alert-danger">Processing failed: {{ job_status.error }}</div>
+                {% else %}
+                    <div class="alert alert-info">Processing... Please refresh this page for updates.</div>
+                {% endif %}
+                <a href="{{ url_for('upload_enhanced') }}" class="btn btn-primary mt-3">Back to Upload</a>
+            </div>
+        </div>
+    {% else %}
+        <div class="alert alert-warning">No job status available.</div>
+        <a href="{{ url_for('upload_enhanced') }}" class="btn btn-primary mt-3">Back to Upload</a>
+    {% endif %}
+</div>
+{% endblock %}
